@@ -1,100 +1,63 @@
-import { useState } from 'preact/hooks'
-import preactLogo from './assets/preact.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './app.css'
+import { useState } from 'preact/hooks';
+import type { Vector2D, Vector3D } from './math/vector';
+import type { ProjectionResult } from './math/projection';
+import { calculateProjection2D, calculateProjection3D } from './math/projection';
+import { Canvas } from './components/Canvas';
+import { ControlPanel } from './components/ControlPanel';
+import './app.css';
 
 export function App() {
-  const [count, setCount] = useState(0)
+  const [mode, setMode] = useState<'2d' | '3d'>('2d');
+  const [vectorA, setVectorA] = useState<Vector2D | Vector3D>({ x: 3, y: 2 });
+  const [vectorB, setVectorB] = useState<Vector2D | Vector3D>({ x: 1, y: 4 });
+  const [projectionResult, setProjectionResult] = useState<ProjectionResult | null>(null);
+
+  const handleModeChange = (newMode: '2d' | '3d') => {
+    setMode(newMode);
+    setProjectionResult(null);
+    
+    if (newMode === '3d') {
+      setVectorA({ x: 2, y: 3, z: 1 });
+      setVectorB({ x: 1, y: 1, z: 2 });
+    } else {
+      setVectorA({ x: 3, y: 2 });
+      setVectorB({ x: 1, y: 4 });
+    }
+  };
+
+  const handleDotProduct = () => {
+    if (mode === '2d') {
+      const result = calculateProjection2D(vectorA as Vector2D, vectorB as Vector2D);
+      setProjectionResult(result);
+    } else {
+      const result = calculateProjection3D(vectorA as Vector3D, vectorB as Vector3D);
+      setProjectionResult(result);
+    }
+  };
+
+  const handleClear = () => {
+    setProjectionResult(null);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div class="hero">
-          <img src={heroImg} class="base" width="170" height="179" alt="" />
-          <img src={preactLogo} class="framework" alt="Preact logo" />
-          <img src={viteLogo} class="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/app.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button class="counter" onClick={() => setCount((count) => count + 1)}>
-          Count is {count}
-        </button>
-      </section>
-
-      <div class="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img class="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://preactjs.com/" target="_blank">
-                <img class="button-icon" src={preactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg class="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg class="button-icon" role="presentation" aria-hidden="true">
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="app">
+      <Canvas
+        mode={mode}
+        vectorA={vectorA}
+        vectorB={vectorB}
+        projectionResult={projectionResult}
+      />
+      <ControlPanel
+        mode={mode}
+        onModeChange={handleModeChange}
+        vectorA={vectorA}
+        vectorB={vectorB}
+        onVectorAChange={setVectorA}
+        onVectorBChange={setVectorB}
+        projectionResult={projectionResult}
+        onDotProduct={handleDotProduct}
+        onClear={handleClear}
+      />
+    </div>
+  );
 }
